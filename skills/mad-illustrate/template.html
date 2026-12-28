@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a14);--ink:light-dark(#17241c,#e9f2ec);--sub:light-dark(#4a5a50,#a9bbb0);
+--soft:light-dark(#e7f3ea,#16281e);--card:light-dark(#ffffff,#1b2f24);--line:light-dark(#cfe2d5,#2c4636);
+--g:light-dark(#1f7a4d,#5fcf94);--o:light-dark(#e8650f,#ff9a4d);--mute:light-dark(#9aa8a0,#5d7065);--code:light-dark(#f4f8f5,#0b140f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,"Nunito Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:22px;font-weight:800}
+p{margin:0 0 .8em;max-width:66ch}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--soft)}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.lead{font-size:19px;color:var(--sub)}
+svg{display:block;width:100%;height:auto;font-family:"Nunito Sans",system-ui,sans-serif}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--sub);margin-top:8px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.nav a{color:var(--g);font-weight:700;text-decoration:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:15px}
+.nav a:hover,.nav a:focus-visible{border-color:var(--g)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.pic{background:var(--soft);border-radius:20px;padding:18px}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start;padding-block:28px;border-top:2px dashed var(--line)}
+.step:first-of-type{border-top:0}
+.tag{display:inline-block;font-weight:700;font-size:14px;color:var(--g);background:var(--soft);border-radius:999px;padding:2px 12px;margin-bottom:8px}
+.box{position:relative;margin:12px 0}
+pre{background:var(--code);border:2px solid var(--line);border-radius:14px;padding:14px 84px 14px 16px;margin:0;overflow-x:auto;font:14.5px/1.55 ui-monospace,"Cascadia Code",Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font:700 14px "Nunito Sans",sans-serif;color:var(--g);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.92em;background:var(--soft);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+.note{border-left:5px solid var(--o);background:var(--soft);border-radius:0 14px 14px 0;padding:12px 16px;margin:12px 0;font-size:16px}
+.note p:last-child{margin:0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.keys div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.keys b{display:block;font-family:Nunito,sans-serif;font-size:18px}
+.bars{display:grid;gap:18px;margin-top:16px}
+.bar{display:flex;height:44px;border-radius:12px;overflow:hidden;font-weight:700;font-size:15px}
+.bar span{display:flex;align-items:center;padding-inline:12px;white-space:nowrap}
+.bar .d{background:var(--mute);color:#fff}
+.bar .k{background:var(--o);color:#fff}
+.green{background:var(--g);color:light-dark(#fff,#0f1a14)}
+.green code{background:rgba(255,255,255,.18);color:inherit}
+.green pre{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.3);color:#fff}
+.green .copy{color:#fff;background:transparent;border-color:rgba(255,255,255,.5)}
+@media(max-width:820px){.hero .in,.step,.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.nav a,.copy{transition:border-color .15s}}
+</style>
+</head>
+<body>
+
+<!-- Hero: title, one-sentence lead, section links, and the one drawing that tells the whole story. -->
+<header class="band hero">
+<div class="in">
+<div>
+<h1>TITLE THAT STATES WHAT THE READER WILL LEARN</h1>
+<p class="lead">ONE SENTENCE: WHAT THIS IS AND WHY IT MATTERS.</p>
+<nav class="nav" aria-label="Sections">
+<a href="#basics">CONCEPTS</a>
+<a href="#steps">STEPS</a>
+<a href="#gotcha">GOTCHA</a>
+</nav>
+</div>
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="THE CLAIM OF THE DRAWING">
+<!-- Example vocabulary: thick line = the main thing, circles = items on it, a pill label, a tick badge. -->
+<line x1="40" y1="240" x2="640" y2="240" stroke="var(--g)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="200" cy="240" r="14" fill="var(--card)" stroke="var(--g)" stroke-width="4"/>
+<circle cx="460" cy="240" r="14" fill="var(--o)"/>
+<rect x="400" y="170" width="120" height="32" rx="16" fill="var(--o)"/>
+<text x="460" y="191" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">LABEL</text>
+<g transform="translate(200 190)"><circle r="15" fill="var(--g)"/><path d="M-7 0 l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+<figcaption>THE CLAIM, IN ONE SENTENCE.</figcaption>
+</figure>
+</div>
+</header>
+
+<!-- Concepts: two or three terms side by side, one drawing each. -->
+<section class="band" id="basics">
+<div class="in">
+<h2>HEADING THAT STATES THE POINT</h2>
+<p>DEFINE EACH TERM ONCE.</p>
+<div class="pair">
+<figure class="pic"><svg viewBox="0 0 320 170" role="img" aria-label="..."><!-- drawing --></svg><figcaption>...</figcaption></figure>
+<figure class="pic"><svg viewBox="0 0 320 170" role="img" aria-label="..."><!-- drawing --></svg><figcaption>...</figcaption></figure>
+</div>
+<div class="note"><p>A WARNING THAT BELONGS RIGHT HERE.</p></div>
+</div>
+</section>
+
+<!-- Steps: repeat one article.step per command or action. -->
+<section class="band" id="steps" style="background:var(--soft)">
+<div class="in">
+<h2>HEADING THAT STATES THE POINT</h2>
+<article class="step">
+<figure class="pic" style="background:var(--card)"><svg viewBox="0 0 320 170" role="img" aria-label="..."><!-- drawing --></svg></figure>
+<div>
+<span class="tag">Step 1</span>
+<h3>WHAT THIS STEP ACHIEVES</h3>
+<div class="box"><pre><code>COMMAND</code></pre></div>
+<p>WHAT IT DOES, IN PLAIN WORDS.</p>
+<div class="keys"><div><b>--flag</b>what it means</div><div><b>-</b>what this symbol means</div></div>
+</div>
+</article>
+</div>
+</section>
+
+<!-- Gotcha: expected case left, surprising case right, split by a dashed line. -->
+<section class="band" id="gotcha">
+<div class="in">
+<h2>WHY THE OBVIOUS WAY FAILS</h2>
+<figure class="pic"><svg viewBox="0 0 760 260" role="img" aria-label="..."><line x1="380" y1="20" x2="380" y2="245" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/></svg><figcaption>...</figcaption></figure>
+</div>
+</section>
+
+<!-- Doing it: the one full-width green band. -->
+<section class="band green" id="do">
+<div class="in">
+<h2>DOING IT</h2>
+<div class="box"><pre><code>COMMAND</code></pre></div>
+</div>
+</section>
+
+<!-- What happened: the real result as bars (widths are percentages). -->
+<section class="band" id="result">
+<div class="in">
+<h2>WHAT HAPPENED</h2>
+<div class="bars"><div><b>TOTAL: 15</b><div class="bar"><span class="d" style="width:93.3%">14 DONE</span><span class="k" style="width:6.7%">1</span></div></div></div>
+</div>
+</section>
+
+<script>
+{
+for (const pre of document.querySelectorAll('.box pre')) {
+  const b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(pre.innerText.trim()); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select it'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  });
+  pre.parentElement.appendChild(b);
+}
+}
+</script>
+</body>
+</html>

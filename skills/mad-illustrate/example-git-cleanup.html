@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidying git branches</title>
+<meta name="claude:search" content="An illustrated, beginner-friendly guide to finding and removing unused git branches and worktrees. Each command, from git fetch --prune and git worktree list to git cherry and git branch -D, gets a simple drawing and a plain explanation, with copy buttons. It reads like a friendly picture-book cheat sheet for git cleanup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a14);--ink:light-dark(#17241c,#e9f2ec);--sub:light-dark(#4a5a50,#a9bbb0);
+--soft:light-dark(#e7f3ea,#16281e);--card:light-dark(#ffffff,#1b2f24);--line:light-dark(#cfe2d5,#2c4636);
+--g:light-dark(#1f7a4d,#5fcf94);--o:light-dark(#e8650f,#ff9a4d);--mute:light-dark(#9aa8a0,#5d7065);--code:light-dark(#f4f8f5,#0b140f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,"Nunito Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:22px;font-weight:800}
+p{margin:0 0 .8em;max-width:66ch}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--soft)}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.lead{font-size:19px;color:var(--sub)}
+svg{display:block;width:100%;height:auto;font-family:"Nunito Sans",system-ui,sans-serif}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--sub);margin-top:8px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.nav a{color:var(--g);font-weight:700;text-decoration:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:15px}
+.nav a:hover,.nav a:focus-visible{border-color:var(--g)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.pic{background:var(--soft);border-radius:20px;padding:18px}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start;padding-block:28px;border-top:2px dashed var(--line)}
+.step:first-of-type{border-top:0}
+.tag{display:inline-block;font-weight:700;font-size:14px;color:var(--g);background:var(--soft);border-radius:999px;padding:2px 12px;margin-bottom:8px}
+.box{position:relative;margin:12px 0}
+pre{background:var(--code);border:2px solid var(--line);border-radius:14px;padding:14px 84px 14px 16px;margin:0;overflow-x:auto;font:14.5px/1.55 ui-monospace,"Cascadia Code",Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font:700 14px "Nunito Sans",sans-serif;color:var(--g);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.92em;background:var(--soft);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+.note{border-left:5px solid var(--o);background:var(--soft);border-radius:0 14px 14px 0;padding:12px 16px;margin:12px 0;font-size:16px}
+.note p:last-child{margin:0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.keys div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.keys b{display:block;font-family:Nunito,sans-serif;font-size:18px}
+.bars{display:grid;gap:18px;margin-top:16px}
+.bar{display:flex;height:44px;border-radius:12px;overflow:hidden;font-weight:700;font-size:15px}
+.bar span{display:flex;align-items:center;padding-inline:12px;white-space:nowrap}
+.bar .d{background:var(--mute);color:#fff}
+.bar .k{background:var(--o);color:#fff}
+.green{background:var(--g);color:light-dark(#fff,#0f1a14)}
+.green h2,.green p{color:inherit}
+.green code{background:rgba(255,255,255,.18);color:inherit}
+.green pre{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.3);color:#fff}
+.green .copy{color:#fff;background:transparent;border-color:rgba(255,255,255,.5)}
+@media(max-width:820px){.hero .in,.step,.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.nav a,.copy{transition:border-color .15s}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in">
+<div>
+<h1>Tidying up git branches and worktrees</h1>
+<p class="lead">Branches pile up after their pull requests are merged. This page shows, with pictures, how to find the ones you no longer need, check that nothing is lost, and remove them safely.</p>
+<nav class="nav" aria-label="Sections">
+<a href="#basics">Branch or worktree?</a>
+<a href="#find">Finding them</a>
+<a href="#squash">Why git is fooled</a>
+<a href="#remove">Removing them</a>
+<a href="#undo">Getting one back</a>
+</nav>
+</div>
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="The main line with branches growing off it. Grey branches have rejoined main and are safe to remove; one orange branch is still being worked on.">
+<line x1="40" y1="240" x2="640" y2="240" stroke="var(--g)" stroke-width="10" stroke-linecap="round"/>
+<g fill="var(--card)" stroke="var(--g)" stroke-width="4">
+<circle cx="70" cy="240" r="11"/><circle cx="300" cy="240" r="15"/><circle cx="470" cy="240" r="15"/><circle cx="600" cy="240" r="11"/>
+</g>
+<text x="40" y="280" font-size="18" font-weight="700" fill="var(--g)">main</text>
+<path d="M110 240 C150 240 140 160 185 160 L235 160 C280 160 270 240 300 240" fill="none" stroke="var(--mute)" stroke-width="6" stroke-linecap="round"/>
+<circle cx="185" cy="160" r="10" fill="var(--card)" stroke="var(--mute)" stroke-width="4"/>
+<circle cx="235" cy="160" r="10" fill="var(--card)" stroke="var(--mute)" stroke-width="4"/>
+<rect x="150" y="104" width="120" height="30" rx="15" fill="var(--card)" stroke="var(--mute)" stroke-width="2"/>
+<text x="210" y="124" font-size="14" text-anchor="middle" fill="var(--sub)">fix-login</text>
+<path d="M330 240 C370 240 360 90 405 90 L425 90 C460 90 450 240 470 240" fill="none" stroke="var(--mute)" stroke-width="6" stroke-linecap="round"/>
+<circle cx="405" cy="90" r="10" fill="var(--card)" stroke="var(--mute)" stroke-width="4"/>
+<circle cx="425" cy="90" r="10" fill="var(--card)" stroke="var(--mute)" stroke-width="4"/>
+<rect x="355" y="34" width="120" height="30" rx="15" fill="var(--card)" stroke="var(--mute)" stroke-width="2"/>
+<text x="415" y="54" font-size="14" text-anchor="middle" fill="var(--sub)">add-tests</text>
+<g transform="translate(250 196)"><circle r="15" fill="var(--g)"/><path d="M-7 0 l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(440 126)"><circle r="15" fill="var(--g)"/><path d="M-7 0 l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="300" y="306" font-size="14" text-anchor="middle" fill="var(--sub)">merged: safe to remove</text>
+<path d="M500 240 C540 240 530 170 570 170 L610 170" fill="none" stroke="var(--o)" stroke-width="7" stroke-linecap="round"/>
+<circle cx="570" cy="170" r="10" fill="var(--card)" stroke="var(--o)" stroke-width="4"/>
+<circle cx="612" cy="170" r="12" fill="var(--o)"/>
+<rect x="500" y="108" width="160" height="32" rx="16" fill="var(--o)"/>
+<text x="580" y="129" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">new-search</text>
+<text x="580" y="200" font-size="14" text-anchor="middle" fill="var(--o)">still growing: keep</text>
+</svg>
+<figcaption>Grey branches have rejoined main, so their work is safe. The orange one is still in progress and stays.</figcaption>
+</figure>
+</div>
+</header>
+
+<section class="band" id="basics">
+<div class="in">
+<h2>A branch is a label; a worktree is a folder</h2>
+<p>A <b>branch</b> is just a name stuck on a commit. Deleting it removes the name, not the commits on main. A <b>worktree</b> is an extra folder where git has a branch checked out, so you can work on two branches side by side.</p>
+<div class="pair">
+<figure class="pic">
+<svg viewBox="0 0 320 170" role="img" aria-label="A row of commits with a branch label pointing at the last one.">
+<line x1="30" y1="110" x2="270" y2="110" stroke="var(--g)" stroke-width="6" stroke-linecap="round"/>
+<g fill="var(--card)" stroke="var(--g)" stroke-width="4"><circle cx="60" cy="110" r="12"/><circle cx="140" cy="110" r="12"/><circle cx="220" cy="110" r="12"/></g>
+<path d="M175 30 h90 a8 8 0 0 1 8 8 v22 a8 8 0 0 1 -8 8 h-38 l-7 14 l-7 -14 h-38 a8 8 0 0 1 -8 -8 v-22 a8 8 0 0 1 8 -8z" fill="var(--o)"/>
+<text x="220" y="55" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">fix-login</text>
+<text x="140" y="152" font-size="14" text-anchor="middle" fill="var(--sub)">commits</text>
+</svg>
+<figcaption>Branch: a sticky label on the newest commit.</figcaption>
+</figure>
+<figure class="pic">
+<svg viewBox="0 0 320 170" role="img" aria-label="Two folders. The main folder holds main; an extra folder under .claude/worktrees holds another branch.">
+<g transform="translate(20 30)">
+<path d="M0 12 a8 8 0 0 1 8 -8 h40 l10 12 h66 a8 8 0 0 1 8 8 v74 a8 8 0 0 1 -8 8 h-116 a8 8 0 0 1 -8 -8z" fill="var(--g)"/>
+<text x="66" y="66" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">my-app</text>
+<text x="66" y="130" font-size="14" text-anchor="middle" fill="var(--sub)">has main</text>
+</g>
+<g transform="translate(172 30)">
+<path d="M0 12 a8 8 0 0 1 8 -8 h40 l10 12 h66 a8 8 0 0 1 8 8 v74 a8 8 0 0 1 -8 8 h-116 a8 8 0 0 1 -8 -8z" fill="var(--o)"/>
+<text x="66" y="62" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">.claude/</text>
+<text x="66" y="80" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">worktrees/…</text>
+<text x="66" y="130" font-size="14" text-anchor="middle" fill="var(--sub)">has a branch</text>
+</g>
+</svg>
+<figcaption>Worktree: an extra folder that has its own branch.</figcaption>
+</figure>
+</div>
+<div class="note"><p>Order matters: git will not delete a branch that a worktree has checked out. Remove the worktree first, then the branch.</p></div>
+</div>
+</section>
+
+<section class="band" id="find" style="background:var(--soft)">
+<div class="in">
+<h2>Finding what is safe to delete, step by step</h2>
+<p>Each step either lists candidates or proves that a candidate's work already lives somewhere safe. None of these commands change your branches.</p>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 180" role="img" aria-label="GitHub has only main. Your copies of fix-login and add-tests are crossed out because GitHub deleted them.">
+<text x="70" y="24" font-size="14" font-weight="700" text-anchor="middle" fill="var(--sub)">On GitHub</text>
+<text x="240" y="24" font-size="14" font-weight="700" text-anchor="middle" fill="var(--sub)">Your copy of the list</text>
+<rect x="20" y="40" width="100" height="32" rx="16" fill="var(--g)"/><text x="70" y="61" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">main</text>
+<rect x="175" y="40" width="130" height="32" rx="16" fill="var(--g)"/><text x="240" y="61" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">origin/main</text>
+<rect x="175" y="86" width="130" height="32" rx="16" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 5"/><text x="240" y="107" font-size="14" text-anchor="middle" fill="var(--mute)">origin/fix-login</text>
+<rect x="175" y="132" width="130" height="32" rx="16" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 5"/><text x="240" y="153" font-size="14" text-anchor="middle" fill="var(--mute)">origin/add-tests</text>
+<g stroke="var(--o)" stroke-width="4" stroke-linecap="round"><line x1="183" y1="102" x2="297" y2="102"/><line x1="183" y1="148" x2="297" y2="148"/></g>
+<path d="M128 56 H165" stroke="var(--g)" stroke-width="3"/><path d="M165 56 l-9 -6 v12z" fill="var(--g)"/>
+<text x="70" y="124" font-size="14" text-anchor="middle" fill="var(--o)">--prune</text>
+<text x="70" y="142" font-size="14" text-anchor="middle" fill="var(--o)">crosses these out</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 1</span>
+<h3>Get the latest news from GitHub</h3>
+<div class="box"><pre><code>git fetch --prune</code></pre></div>
+<p>Downloads what changed on GitHub. <code>--prune</code> also throws away your local copies (<code>origin/…</code>) of branches that GitHub has already deleted, which usually happens when a pull request is merged.</p>
+<p>Your own local branches are not touched. They simply learn that their partner on GitHub is gone.</p>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 170" role="img" aria-label="Three folders listed by git worktree list; a dashed folder whose files were deleted by hand is what prune would clean up.">
+<g transform="translate(10 30)"><path d="M0 10 a7 7 0 0 1 7 -7 h30 l8 10 h43 a7 7 0 0 1 7 7 v56 a7 7 0 0 1 -7 7 h-81 a7 7 0 0 1 -7 -7z" fill="var(--g)"/><text x="47" y="56" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">main</text></g>
+<g transform="translate(112 30)"><path d="M0 10 a7 7 0 0 1 7 -7 h30 l8 10 h43 a7 7 0 0 1 7 7 v56 a7 7 0 0 1 -7 7 h-81 a7 7 0 0 1 -7 -7z" fill="var(--o)"/><text x="47" y="56" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">dark-mode</text></g>
+<g transform="translate(214 30)"><path d="M0 10 a7 7 0 0 1 7 -7 h30 l8 10 h43 a7 7 0 0 1 7 7 v56 a7 7 0 0 1 -7 7 h-81 a7 7 0 0 1 -7 -7z" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="6 5"/><text x="47" y="56" font-size="13" text-anchor="middle" fill="var(--mute)">gone</text></g>
+<text x="110" y="140" font-size="14" text-anchor="middle" fill="var(--sub)">worktree list</text>
+<text x="262" y="140" font-size="14" text-anchor="middle" fill="var(--o)">prune finds</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 2</span>
+<h3>See every worktree folder</h3>
+<div class="box"><pre><code>git worktree list
+git worktree prune --dry-run -v</code></pre></div>
+<p>The first line prints each worktree folder with the branch it holds. The second asks: “are there worktrees whose folder was deleted by hand?” <code>--dry-run</code> means it only reports and removes nothing. Here it printed nothing, so every recorded folder still existed.</p>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 170" role="img" aria-label="A small table of branches. fix-login shows gone, try-cache has no partner on GitHub, main is normal.">
+<rect x="8" y="10" width="304" height="150" rx="14" fill="var(--soft)"/>
+<g font-size="14" fill="var(--ink)">
+<text x="22" y="40" font-weight="700" fill="var(--sub)">branch</text><text x="196" y="40" font-weight="700" fill="var(--sub)">on GitHub</text>
+<text x="22" y="78">main</text><text x="196" y="78" fill="var(--g)">here</text>
+<text x="22" y="112">fix-login</text>
+<text x="22" y="146">try-cache</text><text x="196" y="146" fill="var(--sub)">never pushed</text>
+</g>
+<rect x="190" y="94" width="64" height="26" rx="13" fill="var(--o)"/><text x="222" y="112" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">gone</text>
+<line x1="20" y1="54" x2="300" y2="54" stroke="var(--line)" stroke-width="2"/>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 3</span>
+<h3>List branches with a few useful facts</h3>
+<div class="box"><pre><code>git for-each-ref refs/heads --format='%(refname:short)|%(upstream:short)|%(upstream:track)|%(committerdate:short)|%(worktreepath)'</code></pre></div>
+<p>One line per local branch, split by <code>|</code>. The <code>%(…)</code> parts pick what to show:</p>
+<div class="keys">
+<div><b>refname:short</b>the branch name</div>
+<div><b>upstream:short</b>its partner on GitHub</div>
+<div><b>upstream:track</b><code>[gone]</code> means GitHub deleted the partner</div>
+<div><b>committerdate:short</b>date of the newest commit</div>
+<div><b>worktreepath</b>the folder using it, if any</div>
+</div>
+<p><code>[gone]</code> is a strong hint the branch was merged, but only a hint. Steps 4 to 7 prove it.</p>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 180" role="img" aria-label="A branch whose commits sit on main's history is listed by git branch --merged.">
+<line x1="20" y1="120" x2="300" y2="120" stroke="var(--g)" stroke-width="7" stroke-linecap="round"/>
+<path d="M70 120 C100 120 95 60 130 60 L180 60 C215 60 205 120 240 120" fill="none" stroke="var(--g)" stroke-width="5"/>
+<circle cx="130" cy="60" r="10" fill="var(--card)" stroke="var(--g)" stroke-width="4"/><circle cx="180" cy="60" r="10" fill="var(--card)" stroke="var(--g)" stroke-width="4"/>
+<circle cx="240" cy="120" r="13" fill="var(--card)" stroke="var(--g)" stroke-width="4"/>
+<text x="155" y="30" font-size="14" text-anchor="middle" fill="var(--sub)">these commits are</text>
+<text x="155" y="160" font-size="14" text-anchor="middle" fill="var(--g)">part of main: listed</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 4</span>
+<h3>Ask git which branches are already in main</h3>
+<div class="box"><pre><code>git branch --merged main</code></pre></div>
+<p>Lists branches whose newest commit is already part of main’s history. Here only <code>claude/new-search-1a2b3c</code> showed up.</p>
+<div class="note"><p>This misses most merged branches in this repository, because pull requests are squash-merged. The <a href="#squash">picture below</a> shows why.</p></div>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 180" role="img" aria-label="A pull request card showing merged, and a branch that is 2 commits ahead of main and 11 behind.">
+<rect x="20" y="12" width="280" height="56" rx="14" fill="var(--soft)"/>
+<text x="40" y="46" font-size="16" font-weight="700" fill="var(--ink)">PR #12 side-menu</text>
+<rect x="218" y="26" width="70" height="28" rx="14" fill="var(--g)"/><text x="253" y="45" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">Merged</text>
+<line x1="20" y1="140" x2="300" y2="140" stroke="var(--g)" stroke-width="6" stroke-linecap="round"/>
+<path d="M60 140 C85 140 80 100 105 100 L150 100" fill="none" stroke="var(--o)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="110" cy="100" r="8" fill="var(--card)" stroke="var(--o)" stroke-width="4"/><circle cx="150" cy="100" r="8" fill="var(--card)" stroke="var(--o)" stroke-width="4"/>
+<text x="130" y="86" font-size="14" text-anchor="middle" fill="var(--o)">ahead 2</text>
+<g fill="var(--card)" stroke="var(--g)" stroke-width="3"><circle cx="190" cy="140" r="6"/><circle cx="220" cy="140" r="6"/><circle cx="250" cy="140" r="6"/><circle cx="280" cy="140" r="6"/></g>
+<text x="235" y="168" font-size="14" text-anchor="middle" fill="var(--g)">behind 11</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 5</span>
+<h3>Check each branch’s pull request</h3>
+<div class="box"><pre><code>gh pr list --state all --head &lt;branch&gt; --json number,state
+git rev-list --count main..&lt;branch&gt;
+git rev-list --count &lt;branch&gt;..main</code></pre></div>
+<p>The <code>gh</code> line asks GitHub for every pull request opened from that branch and whether it was merged.</p>
+<p><code>main..branch</code> counts commits the branch has that main does not (<b>ahead</b>). Swapping the sides counts what main has gained since (<b>behind</b>). After a squash merge a branch still looks “ahead”, which is why the next steps exist.</p>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 170" role="img" aria-label="A branch with a flag at the commit the pull request merged, and one extra commit after it that needs checking.">
+<line x1="20" y1="110" x2="300" y2="110" stroke="var(--o)" stroke-width="6" stroke-linecap="round"/>
+<g fill="var(--card)" stroke="var(--o)" stroke-width="4"><circle cx="60" cy="110" r="11"/><circle cx="140" cy="110" r="11"/></g>
+<circle cx="250" cy="110" r="13" fill="var(--o)"/>
+<line x1="140" y1="99" x2="140" y2="40" stroke="var(--g)" stroke-width="4"/><path d="M140 40 h56 l-10 12 l10 12 h-56z" fill="var(--g)"/>
+<text x="140" y="140" font-size="14" text-anchor="middle" fill="var(--g)">PR merged here</text>
+<text x="250" y="80" font-size="14" text-anchor="middle" fill="var(--o)">added later?</text>
+<text x="250" y="145" font-size="14" text-anchor="middle" fill="var(--sub)">check it</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 6</span>
+<h3>Look for commits added after the merge</h3>
+<div class="box"><pre><code>gh pr list --state merged --head &lt;branch&gt; --json headRefOid
+git rev-parse &lt;branch&gt;
+git log &lt;pr-head&gt;..&lt;branch&gt;</code></pre></div>
+<p><code>headRefOid</code> is the last commit the pull request merged. <code>rev-parse</code> prints the branch’s current newest commit. If the two match, nothing new was added.</p>
+<p>If they differ, <code>git log</code> lists the extra commits, so you can check where that work went. Two branches here had extras, and step 7 found them elsewhere.</p>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 180" role="img" aria-label="Two commits with different ids but the same change; git cherry marks the branch commit with a minus because the change is already there.">
+<rect x="14" y="30" width="122" height="84" rx="14" fill="var(--soft)"/>
+<text x="75" y="58" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">your branch</text>
+<text x="75" y="80" font-size="13" text-anchor="middle" fill="var(--sub)">1234abcd</text>
+<rect x="38" y="90" width="74" height="14" rx="7" fill="var(--o)"/>
+<rect x="184" y="30" width="122" height="84" rx="14" fill="var(--soft)"/>
+<text x="245" y="58" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">PR #15</text>
+<text x="245" y="80" font-size="13" text-anchor="middle" fill="var(--sub)">another id</text>
+<rect x="208" y="90" width="74" height="14" rx="7" fill="var(--o)"/>
+<g stroke="var(--g)" stroke-width="5" stroke-linecap="round"><line x1="148" y1="64" x2="172" y2="64"/><line x1="148" y1="78" x2="172" y2="78"/></g>
+<circle cx="75" cy="146" r="18" fill="var(--g)"/><line x1="66" y1="146" x2="84" y2="146" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="102" y="151" font-size="14" fill="var(--sub)">same change: already there</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 7</span>
+<h3>Check whether the change itself is already somewhere</h3>
+<div class="box"><pre><code>git cherry -v main &lt;branch&gt;
+git cherry &lt;pr-head-or-other-branch&gt; &lt;branch&gt;
+git diff &lt;commit&gt;~1 &lt;commit&gt; | git apply -R --check</code></pre></div>
+<p><code>git cherry</code> compares the <i>content</i> of each change, not commit ids. Each commit gets a sign:</p>
+<div class="keys">
+<div><b>−</b>the same change already exists there</div>
+<div><b>+</b>the change is not there</div>
+</div>
+<p>The last line takes one commit’s change and tries to <i>undo</i> it on main (main was the checked-out branch). <code>--check</code> only tests and changes nothing. If the undo would work, those exact lines are still in main. If it fails, the lines might be missing or might just have been edited later, so use <code>git cherry</code> against the pull request to decide.</p>
+</div>
+</article>
+
+<article class="step">
+<figure class="pic" style="background:var(--card)">
+<svg viewBox="0 0 320 170" role="img" aria-label="A clean worktree prints nothing. A worktree with changes prints lines such as M and question marks, so keep it.">
+<rect x="14" y="20" width="132" height="100" rx="14" fill="var(--soft)"/>
+<circle cx="80" cy="70" r="24" fill="var(--g)"/><path d="M68 70 l8 8 l14 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="148" font-size="14" text-anchor="middle" fill="var(--g)">prints nothing: clean</text>
+<rect x="174" y="20" width="132" height="100" rx="14" fill="var(--soft)"/>
+<g font-size="14" font-family="ui-monospace,Consolas,monospace" fill="var(--o)"><text x="190" y="56"> M app.ts</text><text x="190" y="80">?? notes.md</text></g>
+<text x="240" y="148" font-size="14" text-anchor="middle" fill="var(--o)">has work: keep</text>
+</svg>
+</figure>
+<div>
+<span class="tag">Step 8</span>
+<h3>Make sure each worktree has no unsaved work</h3>
+<div class="box"><pre><code>git -C &lt;worktree&gt; status --short</code></pre></div>
+<p><code>-C</code> runs the command as if you were inside that folder. <code>--short</code> prints one line per changed file: <code>M</code> for modified, <code>??</code> for a new file git does not track yet. No output means the folder is clean.</p>
+</div>
+</article>
+</div>
+</section>
+
+<section class="band" id="squash">
+<div class="in">
+<h2>Why a squash merge fools <code>git branch --merged</code></h2>
+<p>A squash merge copies the whole branch into <b>one new commit</b> on main. The original commits never join main, so git thinks the branch is unmerged even though its work is there.</p>
+<figure class="pic">
+<svg viewBox="0 0 760 260" role="img" aria-label="Left, a normal merge: the branch's own commits become part of main. Right, a squash merge: main gets one new commit S that contains A and B, while A and B stay outside main.">
+<text x="190" y="30" font-size="17" font-weight="700" text-anchor="middle" fill="var(--ink)">Normal merge</text>
+<line x1="30" y1="190" x2="350" y2="190" stroke="var(--g)" stroke-width="7" stroke-linecap="round"/>
+<path d="M80 190 C110 190 105 110 140 110 L220 110 C260 110 250 190 280 190" fill="none" stroke="var(--g)" stroke-width="5"/>
+<circle cx="150" cy="110" r="16" fill="var(--card)" stroke="var(--g)" stroke-width="4"/><text x="150" y="115" font-size="14" font-weight="700" text-anchor="middle" fill="var(--g)">A</text>
+<circle cx="210" cy="110" r="16" fill="var(--card)" stroke="var(--g)" stroke-width="4"/><text x="210" y="115" font-size="14" font-weight="700" text-anchor="middle" fill="var(--g)">B</text>
+<circle cx="280" cy="190" r="14" fill="var(--card)" stroke="var(--g)" stroke-width="4"/>
+<text x="190" y="235" font-size="15" text-anchor="middle" fill="var(--g)">A and B are in main: git sees it</text>
+<line x1="380" y1="20" x2="380" y2="245" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="570" y="30" font-size="17" font-weight="700" text-anchor="middle" fill="var(--ink)">Squash merge</text>
+<line x1="410" y1="190" x2="730" y2="190" stroke="var(--g)" stroke-width="7" stroke-linecap="round"/>
+<path d="M460 190 C490 190 485 110 520 110 L600 110" fill="none" stroke="var(--mute)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="530" cy="110" r="16" fill="var(--card)" stroke="var(--mute)" stroke-width="4"/><text x="530" y="115" font-size="14" font-weight="700" text-anchor="middle" fill="var(--sub)">A</text>
+<circle cx="590" cy="110" r="16" fill="var(--card)" stroke="var(--mute)" stroke-width="4"/><text x="590" y="115" font-size="14" font-weight="700" text-anchor="middle" fill="var(--sub)">B</text>
+<path d="M600 128 C630 150 650 160 658 172" fill="none" stroke="var(--o)" stroke-width="3" stroke-dasharray="6 6"/><path d="M662 178 l-12 -3 l9 -9z" fill="var(--o)"/>
+<text x="652" y="140" font-size="14" fill="var(--o)">copied into</text>
+<circle cx="670" cy="190" r="19" fill="var(--o)"/><text x="670" y="196" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">S</text>
+<text x="570" y="235" font-size="15" text-anchor="middle" fill="var(--o)">only S is in main: git says “not merged”</text>
+</svg>
+<figcaption>That is why steps 5 to 7 check the pull request and compare the changes themselves.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band green" id="remove">
+<div class="in">
+<h2>Removing them: folders first, then labels</h2>
+<div class="pair" style="align-items:center">
+<figure>
+<svg viewBox="0 0 340 170" role="img" aria-label="A worktree folder going into a bin, then a branch label being peeled off.">
+<g transform="translate(20 40)"><path d="M0 10 a7 7 0 0 1 7 -7 h30 l8 10 h43 a7 7 0 0 1 7 7 v56 a7 7 0 0 1 -7 7 h-81 a7 7 0 0 1 -7 -7z" fill="#fff" opacity=".9"/></g>
+<path d="M124 80 h30" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M160 80 l-10 -7 v14z" fill="#fff"/>
+<g transform="translate(170 44)"><rect x="0" y="12" width="64" height="72" rx="8" fill="none" stroke="#fff" stroke-width="5"/><line x1="-8" y1="6" x2="72" y2="6" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="22" y1="28" x2="22" y2="70" stroke="#fff" stroke-width="4"/><line x1="42" y1="28" x2="42" y2="70" stroke="#fff" stroke-width="4"/></g>
+<g transform="translate(262 50) rotate(18)"><rect width="66" height="30" rx="15" fill="var(--o)"/><text x="33" y="20" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">branch</text></g>
+<text x="70" y="150" font-size="14" text-anchor="middle" fill="#fff">1 worktree remove</text>
+<text x="270" y="150" font-size="14" text-anchor="middle" fill="#fff">2 branch -D</text>
+</svg>
+</figure>
+<div>
+<div class="box"><pre><code>git worktree remove .claude/worktrees/dark-mode-4d5e6f
+git branch -D fix-login add-tests</code></pre></div>
+<p><code>worktree remove</code> deletes the folder and git’s record of it. It refuses if the folder has changes, which protects you. Files git ignores there, like <code>node_modules</code>, go too.</p>
+<p><code>branch -D</code> force-deletes labels. The softer <code>-d</code> refuses branches git thinks are unmerged, and after a squash merge that is all of them. That is why the checks above matter.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="undo">
+<div class="in">
+<div class="pair" style="align-items:center;margin-top:0">
+<div>
+<h2>Deleted one by mistake? Stick the label back on</h2>
+<p>When git deletes a branch it prints the commit it pointed to, for example <code>Deleted branch fix-login (was 5678cdef)</code>. The commits stay for a while (by default at least two weeks before git cleans up commits that nothing points to), so you can bring the branch back:</p>
+<div class="box"><pre><code>git branch fix-login 5678cdef</code></pre></div>
+</div>
+<figure class="pic">
+<svg viewBox="0 0 320 170" role="img" aria-label="A label being placed back onto commit 5678cdef.">
+<line x1="30" y1="120" x2="290" y2="120" stroke="var(--mute)" stroke-width="6" stroke-linecap="round"/>
+<g fill="var(--card)" stroke="var(--mute)" stroke-width="4"><circle cx="70" cy="120" r="11"/><circle cx="150" cy="120" r="11"/></g>
+<circle cx="230" cy="120" r="14" fill="var(--card)" stroke="var(--g)" stroke-width="5"/>
+<text x="230" y="155" font-size="13" text-anchor="middle" fill="var(--sub)">5678cdef</text>
+<path d="M62 22 h90 a8 8 0 0 1 8 8 v22 a8 8 0 0 1 -8 8 h-90 a8 8 0 0 1 -8 -8 v-22 a8 8 0 0 1 8 -8z" fill="var(--o)"/>
+<text x="107" y="47" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">fix-login</text>
+<path d="M165 42 C200 40 222 60 228 96" fill="none" stroke="var(--o)" stroke-width="3" stroke-dasharray="6 6"/><path d="M229 104 l-8 -12 h14z" fill="var(--o)"/>
+</svg>
+</figure>
+</div>
+
+<h2 style="margin-top:48px">What this cleanup did</h2>
+<div class="bars">
+<div><b>Local branches: 15</b><div class="bar"><span class="d" style="width:93.3%">14 deleted</span><span class="k" style="width:6.7%">1</span></div></div>
+<div><b>Extra worktrees: 3</b><div class="bar"><span class="d" style="width:66.7%">2 removed</span><span class="k" style="width:33.3%">1 kept</span></div></div>
+</div>
+<p style="margin-top:12px;color:var(--sub)">Kept, still in progress: <code>claude/new-search-1a2b3c</code> and its worktree.</p>
+</div>
+</section>
+
+<script>
+{
+for (const pre of document.querySelectorAll('.box pre')) {
+  const b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(pre.innerText.trim()); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select it'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  });
+  pre.parentElement.appendChild(b);
+}
+}
+</script>
+</body>
+</html>
