@@ -81,6 +81,10 @@ def has_type(element, *types):
     return any(t in types for t in (element.get(EPUB_TYPE) or "").split(" "))
 
 
+def is_hidden(element):
+    return element.get("hidden") is not None
+
+
 def normalize(text):
     """줄마다 이어진 공백을 하나로 줄이고 빈 줄과 조판용 문자를 없앤다."""
     lines = text.replace("\u2060", "").replace("\u200A", "").split("\n")
@@ -88,13 +92,15 @@ def normalize(text):
 
 
 def read_text(element, keep_lines):
-    """본문을 읽는다. 미주는 읽지 않으므로 미주 번호도 뺀다."""
+    """본문을 읽는다. 미주 번호와 숨긴 요소는 뺀다."""
+    if is_hidden(element):
+        return ""
     parts = []
 
     def append(parent):
         parts.append(SPACE.sub(" ", parent.text or ""))
         for child in parent:
-            if not has_type(child, "noteref"):
+            if not has_type(child, "noteref") and not is_hidden(child):
                 breaks = name_of(child) == "br" or name_of(child) in BLOCKS
                 mark = ("\n" if keep_lines else " ") if breaks else ""
                 parts.append(mark)
@@ -117,7 +123,7 @@ class ContentReader:
         self.blocks, self.missing, self.chapter = [], [], 0
 
     def read(self, href, body):
-        if any(has_type(e, *NOT_READING) for e in [body, *body]):
+        if is_hidden(body) or any(has_type(e, *NOT_READING) for e in [body, *body]):
             return
         self.href, self.index, self.handled = href, 0, set()
         self.visit(body, "/body[1]", None)
@@ -131,7 +137,9 @@ class ContentReader:
             name = name_of(element)
             counts[name] = counts.get(name, 0) + 1
             path = f"{parent_path}/{name}[{counts[name]}]"
-            if name == "table" and not any(c.isalpha() for c in "".join(element.itertext())):
+            if is_hidden(element):
+                self.handled.add(element)
+            elif name == "table" and not any(c.isalpha() for c in "".join(element.itertext())):
                 self.handled.add(element)
             elif name == "tr":
                 if any(has_type(cell, "z3998:persona") for cell in table.iter(XHTML + "td")):
@@ -185,7 +193,7 @@ class ContentReader:
         self.index += 1
 
     def find_missing(self, parent):
-        if parent not in self.handled:
+        if parent not in self.handled and not is_hidden(parent):
             self.missing += [f"{self.href}: {normalize(t)}" for t in loose_text(parent)]
             for child in parent:
                 self.find_missing(child)
