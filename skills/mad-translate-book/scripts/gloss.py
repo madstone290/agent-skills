@@ -348,6 +348,8 @@ class Chapter:
 
     def read_block(self, source, drafts):
         text, position, segments = source["text"], 0, []
+        if source.get("heading") and len(drafts) > 1:
+            self.problems.append(f"{source['block']}: 제목은 나누지 않는다")
         for index, draft in enumerate(drafts):
             where = f"{draft['line']}줄"
             english = draft["en"].replace("\\n", "\n")
